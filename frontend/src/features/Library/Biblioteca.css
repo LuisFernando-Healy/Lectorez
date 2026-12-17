@@ -177,3 +177,26 @@
     font-size: 3.5rem;
     margin-bottom: 1rem;
 }
+
+.card-actions-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-delete-card {
+    background-color: transparent;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 0.38rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-delete-card:hover {
+    background-color: #fee2e2;
+    border-color: #f87171;
+}

@@ -316,3 +316,19 @@
 .btn-explore-universe:hover {
     background-color: #f99d2c;
 }
+.btn-delete-universe {
+    background-color: transparent;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 0.38rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-delete-universe:hover {
+    background-color: #fee2e2;
+    border-color: #f87171;
+}

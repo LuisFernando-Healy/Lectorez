@@ -24,7 +24,6 @@ export class MongoArticleRepository implements ArticleRepository{
                 const getAll = await ArticleModel.find().sort({createdAt:-1})
                 return getAll.map((e)=>({
                     
-
                     id: e._id.toString(),
                     title: e.title,
                     content: e.content,
@@ -34,6 +33,11 @@ export class MongoArticleRepository implements ArticleRepository{
                  }));
     }
 
+
+    async deletbyID(id: string): Promise<boolean> {
+        const deleted = await ArticleModel.findByIdAndDelete(id);
+        return deleted != null
+    }
 
 
 }

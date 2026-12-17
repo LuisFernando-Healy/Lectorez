@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 import { MongoConnection } from './Infrastructure/Database/MongoConnection.js';
 import ArticleRoutes from './Infrastructure/http/Routes/ArticleRoutes.js'
 import UniverseRoutes from './Infrastructure/http/Routes/UniverseRoutes.js'
-
+import AuthRoutes from './Infrastructure/http/Routes/AuthRoutes.js'
 
 dotenv.config();
 
@@ -21,6 +21,7 @@ app.use(express.json());
 
 app.use('/api/articles', ArticleRoutes);
 app.use('/api/universes', UniverseRoutes);
+app.use('/api/auth',AuthRoutes)
 
 app.get('/', (_req, res) => {
     res.json({ status: 'OK', message: 'API Hexagonal de Librox activa' });

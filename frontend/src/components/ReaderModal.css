@@ -1,0 +1,108 @@
+.reader-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1100;
+    padding: 1.5rem;
+    box-sizing: border-box;
+    backdrop-filter: blur(2px);
+}
+
+.reader-modal-box {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 720px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    padding: 2.5rem 3rem;
+    position: relative;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+}
+
+.reader-modal-close {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.5rem;
+    background: none;
+    border: none;
+    font-size: 1.75rem;
+    color: #6b7280;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.reader-modal-close:hover {
+    color: #1f2937;
+}
+
+.reader-modal-header {
+    border-bottom: 1px solid #eaeaea;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.75rem;
+}
+
+.reader-modal-badge {
+    display: inline-block;
+    background-color: #fff3e0;
+    color: #e67e22;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    margin-bottom: 0.75rem;
+}
+
+.reader-modal-badge.universe {
+    background-color: #eef2ff;
+    color: #4f46e5;
+}
+
+.reader-modal-title {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 1.9rem;
+    color: #1f2937;
+    margin: 0 0 0.5rem 0;
+}
+
+.reader-modal-meta {
+    font-size: 0.88rem;
+    color: #6b7280;
+    margin: 0;
+}
+
+.reader-modal-article-body {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #2c2b2b;
+}
+
+.reader-modal-article-body p {
+    margin-bottom: 1.2rem;
+}
+
+.reader-modal-universe-body h4 {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b7280;
+    margin: 0 0 0.75rem 0;
+}
+
+.reader-modal-universe-body p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #2c2b2b;
+    background-color: #f9fafb;
+    padding: 1.25rem;
+    border-radius: 10px;
+    border-left: 4px solid #4f46e5;
+    margin: 0;
+}

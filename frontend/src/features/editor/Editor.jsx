@@ -1,5 +1,3 @@
-/* esta sección contiene el editor de contenido  de los universos e historias*/
-
 import { useState } from 'react';
 import { plainTextToHtml, normalizeHtml } from '../../utils/contentNormalizer.js';
 import './editor.css';
@@ -9,7 +7,7 @@ export default function Editor(){
     const [loading, setLoading] = useState(false);
     const [rawText, setRawText] = useState('');
     const [cleanContent, setCleanContent] = useState('');
-
+    const [status, setStatus] = useState({ type: '', text: '' }); // <-- Nuevo estado para mensajes
 
     const handleInputChange = (e) => {
         const text = e.target.value;
@@ -20,21 +18,22 @@ export default function Editor(){
         setCleanContent(finalhtml);
     };
 
-
     const handleSave = async () => {
+        setStatus({ type: '', text: '' });
+
         // Validación en cliente
         if (!title.trim() || !cleanContent.trim()){
-            alert('Por favor, completa el título y el contenido antes de guardar.');
+            setStatus({ type: 'error', text: 'Por favor, completa el título y el contenido antes de guardar.' });
             return;
         }
 
-        // LOG DE DEPURACIÓN: Verifica en la consola del navegador que el contenido NO esté vacío
         console.log("📤 Datos a enviar:", { title, content: cleanContent, author: 'Jess' });
 
         try {
             setLoading(true);
             
-            // Petición POST al Backend Hexagonal
+           
+
             const response = await fetch('http://localhost:5000/api/articles', {
                 method: 'POST',
                 headers: {
@@ -46,29 +45,27 @@ export default function Editor(){
                     author: 'Jess'
                 })
             });
-
-            
-
+          
             const result = await response.json();
             
             if (!response.ok) {
                 console.error('Error devuelto por el servidor:', result);
-                alert(`Error al guardar: ${result.message || 'Datos inválidos (Bad Request)'}`);
+                setStatus({ type: 'error', text: `Error al guardar: ${result.message || 'Datos inválidos (Bad Request)'}` });
                 return;
             }
 
             if (result.success){
-                alert("¡Los datos han sido guardados correctamente en MongoDB Atlas!");
+                setStatus({ type: 'success', text: '¡Los datos han sido guardados correctamente en MongoDB Atlas!' });
                 setTitle('');
                 setRawText('');
                 setCleanContent('');
             } else {
-                alert(`Los datos no se guardaron: ${result.message}`);
+                setStatus({ type: 'error', text: `Los datos no se guardaron: ${result.message}` });
             }
 
         } catch (error) {
             console.error("Error de red al conectar con el backend", error);
-            alert("No se pudo conectar con el servidor");
+            setStatus({ type: 'error', text: 'No se pudo conectar con el servidor' });
         } finally {
             setLoading(false);
         }
@@ -77,6 +74,20 @@ export default function Editor(){
     return(
         <div className="editor-container">
             <h2 className="editor-title">Escribir un nuevo artículo</h2>
+
+            {/* Mensaje visual no bloqueante */}
+            {status.text && (
+                <div style={{
+                    padding: '0.8rem 1rem',
+                    marginBottom: '1rem',
+                    borderRadius: '8px',
+                    backgroundColor: status.type === 'success' ? '#d1fae5' : '#fee2e2',
+                    color: status.type === 'success' ? '#065f46' : '#991b1b',
+                    border: `1px solid ${status.type === 'success' ? '#10b981' : '#ef4444'}`
+                }}>
+                    {status.text}
+                </div>
+            )}
 
             <div style={{ marginBottom: '1.5rem' }}>
                 <input 

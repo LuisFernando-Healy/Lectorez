@@ -1,3 +1,4 @@
+import { getSystemErrorMap } from "node:util";
 import { Universe } from "../../Domain/Universe.js";
 import { UniverseRepository } from "../Ports/UniverseRepository.js";
 
@@ -8,6 +9,7 @@ export class CreateUniverse{
 
     }
 
+  
     async execute(universe: Universe): Promise<Universe> {
 
         try {
@@ -54,4 +56,26 @@ export class GetAllUniverses {
 
 
 
+}
+
+export class DeleteUniverse {
+
+    constructor(private universeRepository: UniverseRepository ){}
+
+    async execute(id:string): Promise<void> {
+       try {
+            if(!id ||  id.trim() === ''){
+                throw new Error("El id es obligatorio")
+            }
+
+            const deleted = await this.universeRepository.deleteByID(id)
+
+            if(!deleted){
+                throw new Error("No se encontro el universo a eliminar")
+            }
+       } catch (error: any) {
+            throw new Error(error.message || "Error al eliminar el universo");
+       }
+
+    }
 }

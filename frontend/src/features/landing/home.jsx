@@ -1,7 +1,7 @@
 import { useState ,useEffect,useMemo} from 'react';
 import {useNavigate} from 'react-router-dom'
 import './home.css'
-
+import ReaderModel from '../../components/ReaderModal.jsx';
 
 
 const getPlainExcerpt = (html)=>{
@@ -153,7 +153,7 @@ export default function Home() {
                 ) : recentArticles.length === 0 ? (
                     <div className="challenge-card" style={{ textAlign: 'center' }}>
                         <p className="card-desc">Aún no hay historias publicadas. ¡Sé el primero en escribir una!</p>
-                        <button className="btn-primary" onClick={() => navigate('/escribir')}>
+                        <button className="btn-primary" onClick={() => navigate('/Editor')}>
                             Escribir historia
                         </button>
                     </div>
@@ -230,6 +230,8 @@ export default function Home() {
                 </div>
             )}
 
+        <ReaderModel item={selectArticle} onClose={() => setSelectArticle(null)} />
+            
         </div>
     );
 }

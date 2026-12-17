@@ -1,20 +1,18 @@
-
+import ProtectedRoute from './components/ProtectedRoute.jsx'
 import Home from './features/landing/home.jsx'
-import Editor from './features/editor/editor.jsx'
+import Editor from './features/editor/Editor.jsx'
 import Universes from './features/universes/Universes.jsx';
 import Biblioteca from './features/Library/Biblioteca.jsx';
 import ReadingGroups from './features/grupos/ReadingGroups.jsx';
+import AuthPage from './features/auth/authPage.jsx';
 import { BrowserRouter,Link,Routes,Route, } from 'react-router-dom';
 import Challenge from './features/challenges/Challenge.jsx';
-
 import './App.css'
+import { useAuth } from './context/AuthContext.jsx';
 
-function App() {
-
+function AppLayout() {
+const {user,logout} = useAuth();
   return (
-
-    <BrowserRouter>
-
      <div className='app-wrapper' >
            {/* Barra de Navegación Superior */}
 
@@ -54,6 +52,37 @@ function App() {
                     <Link to="/biblioteca" className='sidebar-link'>Biblioteca</Link>
                   
                 </ul>
+
+                {user && (
+                    <div style={{ padding: '1rem', borderTop: '1px solid #eaeaea' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.75rem' }}>
+                            <img
+                                src={user.avatar}
+                                alt={user.name}
+                                style={{ width: '34px', height: '34px', borderRadius: '50%' }}
+                            />
+                            <div>
+                                <div style={{ fontWeight: '700', fontSize: '0.9rem', color: '#2c2b2b' }}>{user.name}</div>
+                                <div style={{ fontSize: '0.78rem', color: '#f99d2c', fontWeight: '600' }}>{user.username}</div>
+                            </div>
+                        </div>
+                        <button
+                            onClick={logout}
+                            style={{
+                                width: '100%',
+                                padding: '0.45rem',
+                                borderRadius: '20px',
+                                border: '1px solid #d1d5db',
+                                background: '#fff',
+                                color: '#374151',
+                                fontWeight: '600',
+                                cursor: 'pointer'
+                            }}
+                        >
+                            Cerrar sesión
+                        </button>
+                    </div>
+                )}
             </aside>
 
             {/* ÁREA DE CONTENIDO DINÁMICO (Aquí se inyectan Home, Editor, etc.) */}
@@ -72,8 +101,28 @@ function App() {
 
         </div>
   </div>
-    </BrowserRouter>
   );
 }
 
-export default App
+export default function App() {
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route path="/login" element={<AuthPage />} />
+                <Route
+                    path="/*"
+                    element={
+                        <ProtectedRoute>
+                            <AppLayout />
+                        </ProtectedRoute>
+                    }
+                />
+            </Routes>
+        </BrowserRouter>
+    );
+}
+
+
+
+
+

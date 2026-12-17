@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import './Universes.css';
-
+import ReaderModel from "../../components/ReaderModal.jsx";
 export default function Universes (){
 
     const [universes,setUniverses]= useState([]);
@@ -11,9 +11,10 @@ export default function Universes (){
     const [Genere,setGenere]=useState('')
 
     const [loading,setLoading] =useState(false)
+    const [deletingId, setDeletingId] = useState(null)
 
     const [fetching,setFetching]=useState(false);
-   
+    const [selectedUniverse,setSelectedUniverse]= useState(null);
 
  useEffect(()=>{
 
@@ -42,10 +43,45 @@ export default function Universes (){
     },[])
 
 
+const HandleDeleteUniverse = async (id,Universename)=>{
+    if(!id){
+        alert("Identificador de universo no válido");
+        return;
+    }
+
+    if(deletingId) return;
+
+    if(!window.confirm(`¿Seguro que deseas eliminar el universo "${Universename}"?`)) return;
+
+    try {
+        setDeletingId(id);
+        const response = await fetch(`http://localhost:5000/api/universes/${id}`,{
+            method:'DELETE'
+        });
+
+        const result = await response.json();
+
+        if(!response.ok || (!result.success && !result.succes)){
+            alert(result.message || "No se pudo encontrar el universo a eliminar");
+            return;
+        }
+
+        setUniverses((prev) => prev.filter((item) => (item.id || item._id) !== id));
+
+    } catch (error) {
+        console.error('Error al eliminar universo:', error);
+        alert('Error de conexión al intentar eliminar.');
+    } finally {
+        setDeletingId(null);
+    }
+
+}
    
 
 
     const handleSaveUniverse = async () => {
+        if(loading) return;
+
         if(!Name.trim()){
             alert("El titulo es obligatorio")
             return;
@@ -72,19 +108,25 @@ export default function Universes (){
                 body: JSON.stringify(payload)
             });
 
-            if(!response.ok &&  !response.success){
-                alert(`Error del servidor ${result.message || 'no se pudo crear el universo'}`)
+            const result = await response.json()
+
+            if(!response.ok || !result.success){
+                alert(`Error del servidor: ${result.message || 'no se pudo crear el universo'}`)
                 return;
 
             }
 
-            const newUniverse = {
-                id: Date.now(), 
-                ...payload
-            };
+           const rawData = result.data || {};
+           const universeId = rawData.id || rawData._id || String(Date.now());
+           const newUniverse = {
+               ...rawData,
+               id: universeId,
+               _id: universeId,
+               ...payload
+           };
 
            
-            setUniverses([...universes, newUniverse]);
+            setUniverses((prev) => [...prev, newUniverse]);
             
             alert("¡Universo preparado! (Revisa la consola)");
             
@@ -146,8 +188,11 @@ export default function Universes (){
                    <div className="grid-list">
                         <h3>Tus universos creados:</h3>
                         <div className="universes-grid">
-                            {universes.map((u) => (
-                                <article key={u.id} className="universe-card">
+                            {universes.map((u) => {
+                                const universeId = u.id || u._id;
+                                const isDeletingThis = deletingId === universeId;
+                                return (
+                                <article key={universeId} className="universe-card">
                                     <div>
                                         <span className="universe-genre-badge">{u.genre || 'General'}</span>
                                         <h3 className="universe-card-title">{u.name}</h3>
@@ -158,16 +203,42 @@ export default function Universes (){
 
                                     <div className="universe-card-footer">
                                         <span className="universe-author">Por {u.author || '@Jess'}</span>
-                                        <button className="btn-explore-universe">Administrar</button>
+                                            <div style={{display:"flex", gap:'0.5rem'}}>
+                                                <button
+                                                    type="button"
+                                                    className="btn-explore-universe"
+                                                    onClick={()=> setSelectedUniverse(u)}
+                                                >
+                                                Explorar
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    className="btn-delete-universe"
+                                                    disabled={isDeletingThis}
+                                                    onClick={()=> HandleDeleteUniverse(universeId, u.name)}
+                                                >
+                                                {isDeletingThis ? 'Eliminando...' : 'Eliminar'}
+                                                </button>
+                                            </div>
                                     </div>
                                 </article>
-                            ))}
+                            )})}
                         </div>
 
                     </div>
-                )}
+                 )}
 
-          </div>
+                   <button
+                            className="btn-primary"
+                            style={{ marginTop: '1.5rem' }}
+                            onClick={() => setIsmodalOpen(true)}
+                        >
+                            Crear universos
+                        </button>
+
+            </div>
+
                 <br />
                 <br />
 
@@ -181,7 +252,7 @@ export default function Universes (){
                                 <button className="modal-close-btn" onClick={()=> setIsmodalOpen(false)}>&times;</button>
 
                             <div>
-                                    <h3 style={{color:'withe'}}>Crea un nuevo universo</h3>
+                                    <h3 style={{color:'white'}}>Crea un nuevo universo</h3>
                                     <div className="form-group">
                                         <input 
                                             type="text"
@@ -234,11 +305,16 @@ export default function Universes (){
 
                                 <div className="modal-light-buttons">
                                     <button 
+                                    type="button"
                                     className="btn-dark-cancel"
+                                    disabled={loading}
                                     onClick={()=> setIsmodalOpen(false)}> 
                                     cancelar 
                                     </button>
-                                    <button className="btn-dark-submit"
+                                    <button
+                                     type="button"
+                                     className="btn-dark-submit"
+                                     disabled={loading}
                                      onClick={ handleSaveUniverse}>
                                      {loading?'Guardando..':'Guardar'}
                                     </button>
@@ -250,6 +326,10 @@ export default function Universes (){
                     </div>
                 )}
 
+                <ReaderModel 
+                item={selectedUniverse} 
+                onClose={() => setSelectedUniverse(null)} 
+                />
 
         </div>
     );

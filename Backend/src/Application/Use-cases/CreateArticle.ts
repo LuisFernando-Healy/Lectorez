@@ -42,9 +42,31 @@ export class GetAllArticles{
 
     constructor (private articleRepository: ArticleRepository){}
 
-    async execute() : Promise<Article[]>{
+    async executes() : Promise<Article[]>{
        
         return await this.articleRepository.findAll()
+
+    }
+}
+
+export class DeleteArticle {
+
+    constructor(private articleRepository:ArticleRepository) { }
+
+    async executes(id:string) : Promise<void> {
+        try {
+          if(!id || id.trim()===''){
+            throw new Error("El id es obligatorio")
+          }
+
+          const deleted = await this.articleRepository.deletbyID(id)
+          if(!deleted){
+            throw new Error("El articulo no se encontro para eliminar")
+          }
+
+        } catch (error:unknown) {
+             throw new Error("El error ocurrio por: ", {cause: error});
+        }
 
     }
 }
